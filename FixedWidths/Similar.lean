@@ -105,11 +105,4 @@ lemma not_similar_of_far {K L : Set Plane} (hK : IsBody K) (hL : IsBody L)
   rw [this, abs_zero] at hx
   linarith
 
-/-- The two bodies stay at distance `κ` from each other under every scaling, rotation and
-reflection. -/
-structure FarPair (κ : ℝ) (K L : Set Plane) : Prop where
-  symm_left : Function.Periodic (supp K) π
-  symm_right : Function.Periodic (supp L) π
-  far : ∀ ρ s α : ℝ, 0 < ρ → (s = 1 ∨ s = -1) → ∃ x, κ ≤ |supp K x - ρ * supp L (s * x + α)|
-
 end FixedWidths

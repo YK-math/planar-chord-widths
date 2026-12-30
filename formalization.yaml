@@ -7,7 +7,9 @@ project:
     Planar convex bodies close to a disc are identified from their chord measure and their widths in k fixed directions, the
     same for all resonant exponents q, in a neighbourhood of size q^(-gamma) with gamma = 3/2 + 1/(2(k-1)) if and only if the
     directions are badly approximable along the even integers. This exponent is the best possible: below it there are pairs of
-    bodies which are not similar and have the same data. A version with missing and false width readings is included.
+    bodies which are not similar and have the same data. Missing and false width readings, all exponents q >= 7, errors in the
+    measure and in the widths with matching lower bounds, and the bodies near a disc with the chord measure of the disc are
+    also treated.
   authors:
     - name: "Yoshitsugu Kojima"
       github: "YK-math"
@@ -29,7 +31,7 @@ sources:
     type: paper
     relationship: formalizes
     note: >-
-      Manuscript not yet posted. Its Theorems 1.1 to 1.5 are the statements listed under alignment and are proved here.
+      Manuscript not yet posted. Its numbered theorems are the statements listed under alignment and are proved here.
     author_endorsement: endorsed
   - title: >-
       Chord measures in integral geometry and their Minkowski problems
@@ -72,9 +74,9 @@ related_formalizations:
 
 status:
   scope: >-
-    Proved without further hypotheses: the eleven theorems listed below. Only the exponents are determined; the constants are
-    not computed. The widths and the chord measure are exact, apart from missing and false width readings whose numbers are
-    bounded in advance. Only dimension two, bodies near the discs, and resonant exponents are treated.
+    Proved without further hypotheses: the 31 theorems listed below. Most constants are not computed. The numbers of missing
+    and false width readings are bounded in advance. Only dimension two, bodies near the discs, and exponents q >= 7 are
+    treated; the results with a common scale for fixed directions and exact data concern the resonant exponents.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -104,7 +106,10 @@ fidelity:
     one-dimensional Euclidean Hausdorff measure on the boundary, and is compared on Borel sets. The resonant exponents are
     defined as the zeros q > 2 of explicit multipliers given by a recursion. Similarity includes scalings, rotations,
     reflections and translations. In the statements on missing and false readings the difference k - a - 2b is that of natural
-    numbers, so it is zero when a + 2b exceeds k.
+    numbers, so it is zero when a + 2b exceeds k. For an exponent q >= 7 that need not be resonant, an even degree nearest to
+    resonance is described by inequalities; it exists but need not be unique, and the theorems hold for each choice. The
+    bounded Lipschitz distance uses test functions on the plane, normed by the supremum plus the Lipschitz constant. The chord
+    measure as a Borel measure is given by a predicate, and its existence is proved for bodies near a disc.
 
 review:
   status: agent-reviewed
@@ -159,6 +164,86 @@ alignment:
       status: proved
     - source: "Failure when at most one reading is sure to be correct for both bodies"
       lean: FixedWidths.not_robust_of_le_one
+      module: Solution
+      status: proved
+    - source: "One continuous observation does not suffice at a resonant exponent"
+      lean: FixedWidths.one_observation_fails
+      module: Solution
+      status: proved
+    - source: "Decision at one resonant exponent for given directions"
+      lean: FixedWidths.determines_iff_resonance
+      module: Solution
+      status: proved
+    - source: "The same decision for identification up to similarity"
+      lean: FixedWidths.determinesSim_iff_resonance
+      module: Solution
+      status: proved
+    - source: "Every exponent q >= 7 has an even degree nearest to resonance"
+      lean: FixedWidths.exists_nearest
+      module: Solution
+      status: proved
+    - source: "Threshold for all exponents q >= 7 and k fixed directions"
+      lean: FixedWidths.threshold_all
+      module: Solution
+      status: proved
+    - source: "The chord measure of a body near a disc is a finite Borel measure"
+      lean: FixedWidths.exists_isChordMeas
+      module: Solution
+      status: proved
+    - source: "Error bounds for chord measures and widths without normalisation"
+      lean: FixedWidths.exists_bl_error_all
+      module: Solution
+      status: proved
+    - source: "Error bounds for normalised chord measures and widths"
+      lean: FixedWidths.exists_normal_error_all
+      module: Solution
+      status: proved
+    - source: "Error bounds in the original scale"
+      lean: FixedWidths.exists_original_scale_all
+      module: Solution
+      status: proved
+    - source: "One configuration for missing and false readings with errors, for all exponents q >= 7"
+      lean: FixedWidths.exists_robust_all_exponents
+      module: Solution
+      status: proved
+    - source: "Upper bound for the amplification of errors of the widths at equal chord measures"
+      lean: FixedWidths.sharp_upper
+      module: Solution
+      status: proved
+    - source: "The factor in this bound is reached in the limit"
+      lean: FixedWidths.sharp_lower_lim
+      module: Solution
+      status: proved
+    - source: "The factor for errors of the measure is necessary"
+      lean: FixedWidths.measure_amplification_all
+      module: Solution
+      status: proved
+    - source: "The factor for errors of the widths in the bound for the support function is necessary"
+      lean: FixedWidths.supp_amplification
+      module: Solution
+      status: proved
+    - source: "The factor j^2 for errors of the measure in the bound for the support function is necessary"
+      lean: FixedWidths.exists_noise_supp_sharp
+      module: Solution
+      status: proved
+    - source: "The disc is the only body near it with its chord measure, at and slightly below a resonant exponent"
+      lean: FixedWidths.eq_disc_of_le
+      module: Solution
+      status: proved
+    - source: "Classification of the bodies with the chord measure of the disc slightly above a resonant exponent"
+      lean: FixedWidths.classification_above
+      module: Solution
+      status: proved
+    - source: "Boundary between the two cases"
+      lean: FixedWidths.boundary
+      module: Solution
+      status: proved
+    - source: "Value of the cubic coefficient at the first resonant exponent"
+      lean: FixedWidths.kappa_first_root
+      module: Solution
+      status: proved
+    - source: "Sign and order of the cubic coefficient"
+      lean: FixedWidths.kappa_bounds
       module: Solution
       status: proved
 

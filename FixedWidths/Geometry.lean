@@ -67,6 +67,11 @@ lemma isSmoothSupp (hv : IsJet j v) (h1 : ‖v‖ ≤ 1 / 4) :
     unfold jh2
     linarith [div_sq_le H v]
 
+lemma abs_supp_wulff_sub_one (hv : IsJet j v) (h1 : ‖v‖ ≤ 1 / 4) (θ : ℝ) :
+    |supp (wulff (jh j v)) θ - 1| ≤ 1 / 2 := by
+  rw [(isSmoothSupp H hv h1).supp_wulff]
+  linarith [abs_jh_sub_one_le H v θ, div_sq_le H v]
+
 lemma bI_eq (θ s : ℝ) : ⟪dir (s + (θ + π)), bdry (jh j v) (jh1 j v) (s + (θ + π)) -
     bdry (jh j v) (jh1 j v) θ⟫ = bI j s (pt v θ s) := by
   have h0 := H.j0

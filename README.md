@@ -9,10 +9,12 @@ neighbourhood of the discs of size `q^(-γ_k)` with
 
 if the directions are chosen well, and no choice of `k` directions allows a smaller exponent. The accompanying paper,
 *Identification of planar convex bodies near a disc from the chord measure and widths in fixed directions*, is not
-included here and has not been posted yet. Its Theorems 1.1 to 1.5 are the theorems listed below.
+included here and has not been posted yet. Its numbered theorems are the theorems listed below.
 
-**The theorems listed below are proved without further hypotheses.** Only exponents are determined. No values are given for the
-constants.
+The repository also treats all exponents `q ≥ 7`, errors in the chord measure and in the widths, the order of each term in the
+error bounds, and the bodies near a disc which have the chord measure of the disc.
+
+**The theorems listed below are proved without further hypotheses.** No values are given for most of the constants.
 
 ## Setting
 
@@ -23,15 +25,18 @@ first harmonic of `h_K` vanishes; every body has exactly one such translate. The
 `Δ(K) = log (max h_K / min h_K)`.
 
 *Identification at `q` at scale `δ`* means: two centred bodies with `Δ ≤ δ`, with the same chord measure and with the same
-widths in the given directions, are equal. The whole chord measure is known, not only finitely many numbers derived from it.
+widths in the given directions, are equal. The whole chord measure is known, or known up to an error in the bounded Lipschitz
+norm, not only finitely many numbers derived from it.
 
 ## Results
+
+### Fixed directions and exact data
 
 | Lean theorem (`FixedWidths.`) | Statement |
 |---|---|
 | `existsUnique_resonant_bounds` | For every even `j ≥ 2` there is exactly one resonant exponent `q`, and `j² < q ≤ 2j² - 1`. |
 | `exists_two_widths` | Two widths identify the bodies if `2 j³ δ ≤ κ |sin(j(θ₁ - θ₀))|`, where `κ` does not depend on `j`, `δ` or the directions. |
-| `local_threshold` | For `k` given distinct directions, large `j` and `δ ≤ a/j³`, let `r_j` be the largest distance of the numbers `j(θ_i - θ_0)/π` from the integers. If `r_j > C j³ δ`, the bodies are identified. If `r_j ≤ c j³ δ`, there are two origin-symmetric bodies with the same chord measure and the same `k` widths which are not similar; the distance of their support functions stays above `c'δ` after all scalings, rotations and reflections. |
+| `local_threshold` | For `k` given distinct directions, large `j` and `δ ≤ a/j³`, let `r_j` be the largest distance of the numbers `j(θ_i - θ_0)/π` from the integers. If `r_j > C j³ δ`, the bodies are identified. If `r_j ≤ c j³ δ`, there are two origin-symmetric bodies with the same chord measure and the same `k` widths which are not similar; their support functions lie between `1/2` and `3/2`, and the distance of these functions stays above `c'δ` after all scalings, rotations and reflections. |
 | `identifiesAt_gammaExp_iff` | There is one constant `b > 0` such that the bodies are identified at scale `b q^(-γ_k)` at all resonant exponents, if and only if `inf j^(1/(k-1)) r_j > 0` over all even `j ≥ 2`. |
 | `exists_identifiesAt` | There are directions with this property for every `k ≥ 2`. |
 | `isLeast_gammaExp` | `γ_k` is the least exponent that is possible for `k` distinct directions. |
@@ -43,6 +48,46 @@ widths in the given directions, are equal. The whole chord measure is known, not
 
 In the statements about missing and false readings the numbers `a` and `b` are bounds that are known in advance. They are not
 estimated from the data.
+
+### One observation, and all exponents
+
+An even degree `j` is *nearest to resonance* at `q` if `j²/2 ≤ q ≤ 5j²`, `|Φ_j(q)| ≤ 6j`, and `2|Φ_l(q)| ≥ |l² - j²|` for all other
+even `l`, where `Φ_l(q)` is the factor by which the linearisation at the disc multiplies the harmonics of degree `l`. At a resonant
+exponent `Φ_j(q) = 0`. The number `S = r_j + |Φ_j(q)|/j` is the strength with which the harmonics of degree `j` are observed.
+
+| Lean theorem (`FixedWidths.`) | Statement |
+|---|---|
+| `one_observation_fails` | At every resonant exponent, for `δ ≤ a/j³` and for every continuous real function `Ψ` of the support function, there are two origin-symmetric bodies with the same chord measure and the same value of `Ψ` which are not similar. The pair depends on `Ψ`. In particular one width is not enough. |
+| `determines_iff_resonance`, `determinesSim_iff_resonance` | At one resonant exponent, some neighbourhood of the discs is identified (also: up to similarity) if and only if `r_j ≠ 0`. |
+| `exists_nearest` | Every `q ≥ 7` has a nearest even degree. |
+| `threshold_all` | For distinct directions, all `q ≥ 7` and `δ ≤ a/j³`: the bodies are identified if `S ≥ C j³ δ`, and there are two bodies with the same data which are not similar if `S ≤ c j³ δ`. |
+
+### Errors
+
+`R_K` is the radius of the disc whose chord measure has the same total mass as that of `K`. The normalised widths and support
+functions are those of `K/R_K`, and the normalised chord measures are probability measures. Their distance `ε` is measured in the
+bounded Lipschitz norm, `w` bounds the errors of the normalised widths, and `j³ δ ≤ κ S`.
+
+| Lean theorem (`FixedWidths.`) | Statement |
+|---|---|
+| `exists_normal_error_all` | The normalised widths differ by at most `C(w + ε)/S` in all directions, and the normalised support functions by at most `C((1 + j⁴δ) w/S + (j² + 1/S) ε)`, with absolute constants. |
+| `exists_original_scale_all` | The same in the original scale, with an additional multiple of the difference of `R_K` and `R_L`. |
+| `exists_bl_error_all` | The same for the measures and widths without normalisation. |
+| `exists_robust_all_exponents` | One configuration of directions for all `q ≥ 7` and all numbers of missing and false readings with `h ≥ 2`, together with errors. |
+| `exists_isChordMeas` | The chord measure of a body near a disc is a finite Borel measure. |
+| `sharp_upper`, `sharp_lower_lim` | At a resonant exponent and equal chord measures, errors of the widths are amplified by a factor which tends to `1/λ` as `δ → 0`, where `λ` is the least value over `φ` of `max_i |cos(jθ_i - φ)|`. |
+| `measure_amplification_all` | The factor `1/S` in front of `ε` is necessary, up to a constant which depends on the directions. |
+| `supp_amplification` | The factor `(1 + j⁴δ)/S` in front of `w` is necessary at resonant exponents, even if the chord measures are equal. |
+| `exists_noise_supp_sharp` | The factor `j²` in front of `ε` is necessary, even if all widths are known. |
+
+### Bodies with the chord measure of the disc
+
+| Lean theorem (`FixedWidths.`) | Statement |
+|---|---|
+| `eq_disc_of_le` | At a resonant exponent and slightly below it, the disc is the only body near it with its chord measure. |
+| `classification_above` | Slightly above, these bodies are the disc and the rotated copies of one body which is not similar to a disc. |
+| `boundary` | The noncircular bodies occur for `0 < Φ_j(q) ≤ (-κ_j/4) δ²`, up to factors `1 ± ε`, with an explicit number `κ_j`. |
+| `kappa_first_root`, `kappa_bounds` | `κ_2 = -63/10`, and `-2j⁶ ≤ κ_j ≤ -j⁶/40`. |
 
 ## Relation to earlier work
 
@@ -58,7 +103,7 @@ estimated from the data.
   codes that correct errors and erasures.
 - **Reconstruction from finitely many directions.** **R. Gardner, M. Kiderlen and P. Milanfar**
   ([arXiv:math/0608011](https://arxiv.org/abs/math/0608011)) study the reconstruction of bodies from noisy support or brightness
-  data as the number of directions grows. Here the number of directions is fixed and the chord measure is known in addition.
+  data as the number of directions grows. Here the number of directions is fixed and the chord measure is available in addition.
 
 What is new here, to the knowledge of the author, is the nonlinear part: the scale `j³δ` for pairs of bodies with the same chord
 measure, and the construction of one pair of bodies which are not similar and agree in all `k` widths. No complete search of the
@@ -81,6 +126,14 @@ literature has been made, and no priority is claimed.
 | `Determines`, `IdentifiesAt` | identification at one exponent, and at all resonant exponents at scale `b q^(-γ)` |
 | `CommonRecord x y a b` | the lists `x`, `y` of true values are both consistent with one record with at most `a` missing and, for each of them, at most `b` false entries |
 | `Similar K L` | some similarity of the plane maps `K` onto `L` |
+| `FarPair κ K L` | origin-symmetric bodies near the unit disc whose support functions stay at distance `κ` after all scalings, rotations and reflections |
+| `Nearest j q` | `j` is nearest to resonance at `q` |
+| `obsv θ j` | the number `λ` |
+| `IsChordMeas q K μ` | `μ` is the chord measure of `K` as a finite Borel measure |
+| `BLClose μ ν E` | the bounded Lipschitz distance of `μ` and `ν` is at most `E` |
+| `probOf μ`, `chordRadius q K` | the probability measure proportional to `μ`, and `R_K` |
+| `CommonRecordTol x y w a b` | the same as `CommonRecord`, where entries count as false if they are off by more than `w` |
+| `kappa q j` | the number `κ_j` |
 
 A centred body contains the origin in its interior (`Centered.supp_pos`), so the logarithm in `Δ(K)` is that of a positive number
 for all bodies in the statements.
@@ -104,16 +157,28 @@ for all bodies in the statements.
   (`Approx.lean`, `Scale.lean`, `Main.lean`)
 - **Missing and false readings.** A counting argument reduces this case to sub-configurations. One configuration for all of them
   is found by avoiding hyperplanes. (`Readings.lean`, `Robust.lean`, `Avoid.lean`, `Erasures.lean`)
+- **One observation.** The construction gives a closed curve of pairs of bodies along which the two bodies change places, and the
+  intermediate value theorem applies. (`Loop.lean`, `LoopFam.lean`, `LoopMain.lean`, `Grid.lean`)
+- **All exponents `q ≥ 7`.** The multiplier of the nearest degree need not vanish. It enters the upper estimate as a further
+  observation, and the construction as a further term. (`Nearest.lean`, `LowerNear.lean`, `GridNear.lean`, `BLFree.lean`,
+  `Threshold.lean`)
+- **Errors.** The low frequencies are tested against explicit kernels, and the high frequencies are bounded first in `L¹` and then
+  in the maximum norm. (`BLLow.lean`, `BLHigh.lean`, `BLIter.lean`, `BLMain.lean`, `BLNormal.lean`, `BLRobust.lean`)
+- **Sharpness.** Explicit pairs of bodies. (`Sharp.lean`, `MeasureSharpNear.lean`, `AmpMain.lean`, `DiscPair.lean`)
+- **The disc.** A body with the chord measure of the disc is smooth and symmetric. The equation is reduced to one scalar equation,
+  whose cubic coefficient is computed. (`DiscReg.lean`, `DiscSym.lean`, `CubicMain.lean`, `DiscOrbit.lean`, `DiscBoundary.lean`,
+  `CubicSign.lean`)
 
 `docs/statement-map.md` lists the steps with the corresponding theorems.
 
 ## What is not formalized or not claimed
 
-- No numerical values of the constants, and no uniformity in `k` or in the angles between the directions.
-- Between the two cases of `local_threshold` there is a range of `r_j / (j³δ)` in which nothing is said.
-- Errors in the chord measure or in the widths are not treated. All readings that are not missing or false are exact.
-- It is not shown that one width, or one other real observation, is insufficient when it may depend on the exponent.
-- Bodies far from the discs, exponents which are not resonant, and dimensions three and higher are not treated.
+- No numerical values of most constants. The constants in `local_threshold`, `threshold_all` and `measure_amplification_all`
+  depend on the directions.
+- Between the two cases of `local_threshold`, and of `threshold_all`, there is a range of `δ` in which nothing is said.
+- For data other than those of the disc the bodies with given data are not described.
+- In `one_observation_fails` the pair of bodies depends on the observation.
+- Bodies far from the discs, exponents below seven, and dimensions three and higher are not treated.
 - The relation between chord measures and the first variation of chord integrals is not formalized. The measures are defined by
   their integral formula.
 

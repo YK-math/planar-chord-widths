@@ -338,7 +338,9 @@ theorem lowerFar_of_distinct {k : ℕ} [NeZero k] {θ : Fin k → ℝ} (hθ : Di
     (fun e => (isJet_Lam H hh hrPhi hj e).smul _) (isJet_mode j0 _ _) hδζ.le
   · have V := isSmoothSupp H jp (n1.trans (by linarith))
     have U := isSmoothSupp H jm (n2.trans (by linarith))
-    refine ⟨_, _, A1, A2, hs, hwd, ⟨fun x => ?_, fun x => ?_, fun ρ s α hρ hs => ?_⟩⟩
+    refine ⟨_, _, A1, A2, hs, hwd, ⟨fun x => ?_, fun x => ?_, fun ρ s α hρ hs => ?_,
+      abs_supp_wulff_sub_one H jp (n1.trans (by linarith)),
+      abs_supp_wulff_sub_one H jm (n2.trans (by linarith))⟩⟩
     · rw [V.supp_wulff, V.supp_wulff, jh_per]
     · rw [U.supp_wulff, U.supp_wulff, jh_per]
     · obtain ⟨x, hx⟩ := far_of_jets H hh hu hw hω (prP_corr θ (by omega) (Or.inl rfl) hh a η σ)
