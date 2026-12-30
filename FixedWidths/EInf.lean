@@ -1,0 +1,225 @@
+module
+public import FixedWidths.Trig
+public import FixedWidths.Trilin
+public import FixedWidths.WeakF
+
+/-!
+# The linearised weak identity
+
+Two support functions `h0, h1` close to `1` with the same chord density in the weak sense, the
+smoothings along a sequence of kernels, and the a priori size `Size M` of the difference. The
+linearisation at the disc is then small when tested against any 2-jet.
+-/
+@[expose] public section
+open Real MeasureTheory Set Filter Topology
+open scoped RealInnerProductSpace
+
+namespace FixedWidths
+open Jet
+
+/-- Two nearly circular support functions with the same weak chord density. -/
+structure Pair (p e Q R : ℝ) (h0 h1 : ℝ → ℝ) (φ : ℕ → Jet) (ν : ℕ → ℝ) : Prop where
+  g0 : Good (1 - e) (1 + e) R h0
+  g1 : Good (1 - e) (1 + e) R h1
+  e0 : 0 < e
+  hQ : 1 ≤ Q
+  hQ7 : 7 ≤ Q ^ 2
+  he : e ≤ (1 / Q) ^ 2
+  hp : Q ^ 2 = 2 * p + 3
+  ν0 : ∀ n, 0 < ν n
+  νl : Tendsto ν atTop (𝓝 0)
+  k : ∀ n, Ker (ν n) (φ n)
+  weak : ∀ v : ℝ → ℝ, Continuous v → Function.Periodic v (2 * π) →
+    Tendsto (fun n => (∫ θ in (0:ℝ)..2 * π, v θ * F p (conv h1 g1.cont (φ n)) θ) -
+      ∫ θ in (0:ℝ)..2 * π, v θ * F p (conv h0 g0.cont (φ n)) θ) atTop (𝓝 0)
+
+namespace Pair
+variable {p e Q R : ℝ} {h0 h1 : ℝ → ℝ} {φ : ℕ → Jet} {ν : ℕ → ℝ} (Y : Pair p e Q R h0 h1 φ ν)
+  (N : ℕ) (x y t θ : ℝ)
+
+/-- The difference. -/
+def f (_ : Pair p e Q R h0 h1 φ ν) (t : ℝ) : ℝ := h1 t - h0 t
+section
+include Y
+@[fun_prop] lemma cf {X : Type*} [TopologicalSpace X] {g : X → ℝ} (hg : Continuous g) :
+    Continuous fun x => Y.f (g x) := (Y.g1.cont.comp hg).sub (Y.g0.cont.comp hg)
+lemma cf' : Continuous Y.f := Y.cf continuous_id
+lemma fper : Function.Periodic Y.f (2 * π) := fun t => by unfold f; rw [Y.g1.per, Y.g0.per]
+end
+noncomputable def H0 : Jet := conv h0 Y.g0.cont (φ N)
+noncomputable def H1 : Jet := conv h1 Y.g1.cont (φ N)
+noncomputable def fN : Jet := conv Y.f Y.cf' (φ N)
+noncomputable def U : Jet := ((const 1).lin 1 (Y.H0 N)).lin 1 (Y.H1 N)
+noncomputable def hx : Jet := (Y.H0 N).lin x (Y.fN N)
+noncomputable def wx : Jet := (Y.hx N x).lin (-1) (const 1)
+noncomputable def kk : Jet := (const 1).lin y (Y.wx N x)
+
+lemma H1_eq : Y.H1 N = Y.hx N 1 := by
+  refine ext' fun t => ?_
+  show ∫ s in (0:ℝ)..2 * π, h1 s * (φ N).f0 (t - s) =
+    (∫ s in (0:ℝ)..2 * π, h0 s * (φ N).f0 (t - s)) + 1 * ∫ s in (0:ℝ)..2 * π, Y.f s * (φ N).f0 (t - s)
+  have c0 := Y.g0.cont
+  have h1 : Continuous fun s => h0 s * (φ N).f0 (t - s) := by fun_prop
+  have h2 : Continuous fun s => Y.f s * (φ N).f0 (t - s) := by fun_prop
+  rw [one_mul, ← intervalIntegral.integral_add (h1.intervalIntegrable _ _) (h2.intervalIntegrable _ _)]
+  refine intervalIntegral.integral_congr fun s _ => ?_
+  simp only [f]; ring
+
+lemma hx_zero : Y.hx N 0 = Y.H0 N := lin_zero _ _
+lemma kk_zero : Y.kk N x 0 = const 1 := lin_zero _ _
+lemma kk_one : Y.kk N x 1 = Y.hx N x := ext' fun t => by simp [kk, wx]
+
+lemma avg_eq {g : ℝ → ℝ} (hg : Continuous g) (hp : Function.Periodic g (2 * π)) :
+    (conv g hg (φ N)).f0 t = ∫ s in (0:ℝ)..2 * π, g (t - s) * (φ N).f0 s := conv_f0' hg _ _ hp
+
+include Y
+lemma near_of {g : ℝ → ℝ} (G : Good (1 - e) (1 + e) R g) : Near e (conv g G.cont (φ N)) where
+  lo t := by
+    have := G.cont
+    rw [conv_f0' _ _ _ G.per]; exact (Y.k N).le_avg (by fun_prop) fun s => G.lo _
+  hi t := by
+    have := G.cont
+    rw [conv_f0' _ _ _ G.per]; exact (Y.k N).avg_le (by fun_prop) fun s => G.hi _
+  nn t := conv_rho_nonneg _ _ _ G.per G.cx (Y.k N).nn
+
+lemma n0 : Near e (Y.H0 N) := Y.near_of N Y.g0
+lemma n1 : Near e (Y.H1 N) := Y.near_of N Y.g1
+
+variable {x y} (hx : x ∈ Icc (0:ℝ) 1) (hy : y ∈ Icc (0:ℝ) 1)
+lemma hx_f0 : (Y.hx N x).f0 t = (1 - x) * (Y.H0 N).f0 t + x * (Y.H1 N).f0 t := by
+  rw [H1_eq]; simp only [Pair.hx, lin_f0]; ring
+lemma hx_rho : (Y.hx N x).rho t = (1 - x) * (Y.H0 N).rho t + x * (Y.H1 N).rho t := by
+  rw [H1_eq]; simp only [Pair.hx, rho_lin]; ring
+lemma U_rho : (Y.U N).rho t = 1 + (Y.H0 N).rho t + (Y.H1 N).rho t := by
+  simp only [U, rho_lin]; simp [rho]
+
+include hx
+lemma near_x : Near e (Y.hx N x) where
+  lo t := by rw [hx_f0]; nlinarith [(Y.n0 N).lo t, (Y.n1 N).lo t, hx.1, hx.2]
+  hi t := by rw [hx_f0]; nlinarith [(Y.n0 N).hi t, (Y.n1 N).hi t, hx.1, hx.2]
+  nn t := by
+    rw [hx_rho]
+    have := mul_nonneg hx.1 ((Y.n1 N).nn t)
+    have := mul_nonneg (sub_nonneg.2 hx.2) ((Y.n0 N).nn t)
+    linarith
+
+lemma rho_x_le : (Y.hx N x).rho t ≤ (Y.H0 N).rho t + (Y.H1 N).rho t := by
+  rw [hx_rho]
+  nlinarith [mul_nonneg hx.1 ((Y.n0 N).nn t), mul_nonneg (sub_nonneg.2 hx.2) ((Y.n1 N).nn t)]
+
+lemma wx_f0 : |(Y.wx N x).f0 t| ≤ e := by
+  have h := Y.near_x N hx
+  simp only [wx, lin_f0, const_f0]
+  rw [abs_le]; constructor <;> linarith [h.lo t, h.hi t]
+
+lemma wx_f1 : |(Y.wx N x).f1 t| ≤ 5 * √e := by
+  have h := Y.near_x N hx
+  have h0 := Y.e0
+  have hQ := Y.hQ
+  have h1 : e ≤ 1 := Y.he.trans (pow_le_one₀ (by positivity) (by rw [div_le_one (by linarith)]; exact hQ))
+  have := h.slope (sqrt_pos.2 h0) (sqrt_le_one.2 h1) (sq_sqrt h0.le).ge t
+  simpa [wx] using this
+
+include hy
+lemma nearQ : NearQ e Q (Y.kk N x y) where
+  lo t := by
+    have := Y.near_x N hx
+    simp only [kk, wx, lin_f0, const_f0]
+    nlinarith [this.lo t, hy.1, hy.2, Y.e0]
+  hi t := by
+    have := Y.near_x N hx
+    simp only [kk, wx, lin_f0, const_f0]
+    nlinarith [this.hi t, hy.1, hy.2, Y.e0]
+  nn t := by
+    have := mul_nonneg hy.1 ((Y.near_x N hx).nn t)
+    simp only [kk, wx, rho_lin]
+    simp only [rho, const_f0, const_f2] at *
+    nlinarith [hy.2]
+  hQ := Y.hQ
+  hQ7 := Y.hQ7
+  he := Y.he
+
+lemma kk_le : (Y.kk N x y).rho t ≤ (Y.U N).rho t := by
+  have h1 := Y.rho_x_le N t hx
+  have h2 := (Y.near_x N hx).nn t
+  have h3 : (const 1).rho t = 1 := by simp [rho]
+  rw [U_rho]
+  simp only [kk, wx, rho_lin, h3]
+  nlinarith [mul_nonneg (sub_nonneg.2 hy.2) h2, hy.1]
+omit hx hy
+
+lemma e7 : e ≤ 1 / 7 := (Y.nearQ 0 (x := 0) (y := 0) (by simp) (by simp)).e1
+
+lemma mass : Mass Q (Y.U N) := by
+  have h0 : Near e (Y.H0 N) := Y.n0 N
+  have h1 : Near e (Y.H1 N) := Y.n1 N
+  have he := Y.e7
+  have hQ := Y.hQ
+  have hQ0 : 0 < 1 / Q := by positivity
+  have hQ1 : 1 / Q ≤ 1 := by rw [div_le_one (by linarith)]; exact hQ
+  refine ⟨hQ, fun t => ?_, fun t => ?_, fun t => ?_, fun t => ?_⟩
+  · rw [U_rho]; linarith [h0.nn t, h1.nn t]
+  · simp only [U, lin_f0, const_f0]; linarith [h0.lo t, h1.lo t]
+  · simp only [U, lin_f0, const_f0]; linarith [h0.hi t, h1.hi t]
+  · simp only [U, lin_f1, const_f1]
+    have a := abs_le.1 (h0.slope hQ0 hQ1 Y.he t)
+    have b := abs_le.1 (h1.slope hQ0 hQ1 Y.he t)
+    rw [div_eq_mul_one_div]
+    rw [abs_le]; constructor <;> linarith [a.1, a.2, b.1, b.2]
+
+/-- The a priori size of the difference. -/
+structure Size (Y : Pair p e Q R h0 h1 φ ν) (M : ℝ) : Prop where
+  gM : ∀ N t, |(Y.fN N).G t| ≤ M
+  g1M : ∀ N t, |(Y.fN N).G1 t| ≤ Q * M
+  rM : ∀ N t, |(Y.fN N).rho t| ≤ Q ^ 2 * M * (Y.U N).rho t
+
+variable {M : ℝ} (Z : Y.Size M)
+include Z
+
+lemma Size.tri {x y : ℝ} (hx : x ∈ Icc (0:ℝ) 1) (hy : y ∈ Icc (0:ℝ) 1) : Tri M p e Q (Y.U N) (Y.kk N x y) (Y.fN N) :=
+  ⟨Y.nearQ N hx hy, Y.mass N, Y.hp, fun t => Y.kk_le N t hx hy, Z.gM N, Z.g1M N, Z.rM N⟩
+
+lemma Size.step (v : Jet) :
+    |(∫ θ in (0:ℝ)..2 * π, v.f0 θ * F p (Y.H1 N) θ) - (∫ θ in (0:ℝ)..2 * π, v.f0 θ * F p (Y.H0 N) θ) -
+      ∫ θ in (0:ℝ)..2 * π, (Y.fN N).f0 θ * DF p (const 1) v θ| ≤ cE * (e * Q ^ 2) * (4 ^ p / Q) * M * NY Q v := by
+  have hp : 2 ≤ p := (Z.tri Y N (x := 0) (y := 0) (by simp) (by simp)).p2
+  rw [H1_eq]
+  refine abs_F_sub_le hp (Y.H0 N) v (Y.fN N) fun x hx => ?_
+  have e1 : (Y.H0 N).lin x (Y.fN N) = (const 1).lin 1 (Y.wx N x) := (Y.kk_one N x).symm
+  rw [e1]
+  exact abs_DF_sub_le hp (const 1) (Y.fN N) v (Y.wx N x) fun y hy =>
+    (Z.tri Y N hx hy).trilinear v (Y.wx N x) fun t => Y.wx_f0 N t hx
+
+omit Z in
+lemma tendsto_int {g : ℝ → ℝ} (hg : Continuous g) : Tendsto (fun N => ∫ θ in (0:ℝ)..2 * π, (Y.fN N).f0 θ * g θ) atTop
+    (𝓝 (∫ θ in (0:ℝ)..2 * π, Y.f θ * g θ)) := by
+  have hR := Y.g0.R0
+  have hf := Y.cf'
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hb : ∀ N, ‖(∫ θ in (0:ℝ)..2 * π, (Y.fN N).f0 θ * g θ) - ∫ θ in (0:ℝ)..2 * π, Y.f θ * g θ‖ ≤
+      2 * (R + R) * ν N * ∫ θ in (0:ℝ)..2 * π, |g θ| := fun N => by
+    have c1 : Continuous fun θ => (Y.fN N).f0 θ * g θ := by fun_prop
+    have c2 : Continuous fun θ => Y.f θ * g θ := by fun_prop
+    rw [← intervalIntegral.integral_sub (c1.intervalIntegrable _ _) (c2.intervalIntegrable _ _),
+      ← intervalIntegral.integral_const_mul, Real.norm_eq_abs]
+    refine abs_int_mono two_pi_pos.le (by fun_prop) (by fun_prop) fun s _ => ?_
+    rw [← sub_mul, abs_mul]
+    refine mul_le_mul_of_nonneg_right ((Y.k N).conv_near hf Y.fper s (Y.ν0 N) (by linarith) fun a b => ?_) (abs_nonneg _)
+    have h1 := abs_le.1 (Y.g1.lip a b)
+    have h2 := abs_le.1 (Y.g0.lip a b)
+    unfold f
+    rw [abs_le]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+  refine squeeze_zero (fun _ => norm_nonneg _) hb ?_
+  simpa using (Y.νl.const_mul (2 * (R + R))).mul_const (∫ θ in (0:ℝ)..2 * π, |g θ|)
+
+/-- The linearised weak identity. -/
+theorem Size.linear (v : Jet) : |∫ θ in (0:ℝ)..2 * π, Y.f θ * DF p (const 1) v θ| ≤
+    cE * (e * Q ^ 2) * (4 ^ p / Q) * M * NY Q v := by
+  have hp : 2 ≤ p := (Z.tri Y 0 (x := 0) (y := 0) (by simp) (by simp)).p2
+  have h1 := (Y.weak v.f0 v.c0 v.per).sub (Y.tendsto_int (cont_DF hp (const 1) v continuous_id))
+  rw [zero_sub] at h1
+  have h2 := le_of_tendsto h1.abs (Eventually.of_forall fun N => Z.step Y N v)
+  rwa [abs_neg] at h2
+
+end Pair
+end FixedWidths

@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Fixed-direction width measurements for planar chord measures near the disc"
+  description: >-
+    Planar convex bodies close to a disc are identified from their chord measure and their widths in k fixed directions, the
+    same for all resonant exponents q, in a neighbourhood of size q^(-gamma) with gamma = 3/2 + 1/(2(k-1)) if and only if the
+    directions are badly approximable along the even integers. This exponent is the best possible: below it there are pairs of
+    bodies which are not similar and have the same data. A version with missing and false width readings is included.
+  authors:
+    - name: "Yoshitsugu Kojima"
+      github: "YK-math"
+      orcid: "0009-0001-7629-4055"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Yoshitsugu Kojima"
+
+classification:
+  arxiv: [math.MG, math.NT]
+  msc2020: ["52A10", "52A22", "52A38", "11J13"]
+
+sources:
+  - title: >-
+      Identification of planar convex bodies near a disc from the chord measure and widths in fixed
+      directions
+    authors:
+      - "Yoshitsugu Kojima"
+    type: paper
+    relationship: formalizes
+    note: >-
+      Manuscript not yet posted. Its Theorems 1.1 to 1.5 are the statements listed under alignment and are proved here.
+    author_endorsement: endorsed
+  - title: >-
+      Chord measures in integral geometry and their Minkowski problems
+    authors:
+      - "Erwin Lutwak"
+      - "Dongmeng Xi"
+      - "Deane Yang"
+      - "Gaoyong Zhang"
+    id: "arXiv:2502.08082"
+    type: paper
+    location: "https://arxiv.org/abs/2502.08082v1"
+    relationship: background
+    note: >-
+      Source of the chord measures, of their normalisation and of the question of uniqueness. The measures are defined
+      here by their integral formula; that they are the first variation of chord integrals is not formalized.
+    author_endorsement: not-contacted
+  - title: >-
+      The set of badly approximable vectors is strongly C^1 incompressible
+    authors:
+      - "Ryan Broderick"
+      - "Lior Fishman"
+      - "Dmitry Kleinbock"
+      - "Asaf Reich"
+      - "Barak Weiss"
+    id: "arXiv:1106.1621"
+    type: paper
+    location: "https://arxiv.org/abs/1106.1621"
+    relationship: background
+    note: >-
+      More general results on badly approximable vectors and the avoidance of hyperplanes. The existence results needed here
+      are proved directly; the paper is not used.
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/YK-math/planar-chord-packing"
+    relationship: builds-on
+    note: >-
+      The files in FixedWidths/Weak (weak continuity of the planar chord measure) are taken from this project of the same
+      author, with small changes.
+
+status:
+  scope: >-
+    Proved without further hypotheses: the eleven theorems listed below. Only the exponents are determined; the constants are
+    not computed. The widths and the chord measure are exact, apart from missing and false width readings whose numbers are
+    bounded in advance. Only dimension two, bodies near the discs, and resonant exponents are treated.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.3 Astra"]
+      tool_setup: >-
+        Theorems and a first informal proof
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Check and revision of an AI-generated informal proof; Lean definitions, statements, and proofs;
+        preparation of the Challenge, Solution, and metadata files
+  notes: >-
+    The theorems and the informal proof from which this work started were generated with the AI system GPT-6.3 Astra at
+    the request of the maintainer. The Lean code and this documentation were produced primarily by Claude Opus 5.6.
+    No human expert has checked them.
+
+fidelity:
+  divergences: >-
+    Bodies are centred by the vanishing of the first harmonic of the support function, so equality of centred bodies stands
+    for equality up to translation. Every body has exactly one centred translate, and it contains the origin in its interior;
+    both facts are proved. The chord measure is written as a real-valued function of sets of outer normals, with the
+    one-dimensional Euclidean Hausdorff measure on the boundary, and is compared on Borel sets. The resonant exponents are
+    defined as the zeros q > 2 of explicit multipliers given by a recursion. Similarity includes scalings, rotations,
+    reflections and translations. In the statements on missing and false readings the difference k - a - 2b is that of natural
+    numbers, so it is zero when a + 2b exceeds k.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - "Claude (AI system)"
+  notes: >-
+    The AI system that wrote the Lean code compared the formal statements with the informal ones. There has been no
+    independent review. No human expert has reviewed the work, and it has not been peer reviewed.
+
+alignment:
+  namespace: FixedWidths
+  statements:
+    - source: "Existence, uniqueness and size of the resonant exponents"
+      lean: FixedWidths.existsUnique_resonant_bounds
+      module: Solution
+      status: proved
+    - source: "Identification from two widths at a scale given by the angle between the directions"
+      lean: FixedWidths.exists_two_widths
+      module: Solution
+      status: proved
+    - source: "Threshold at one large resonant exponent for k fixed directions, with pairs that are not similar"
+      lean: FixedWidths.local_threshold
+      module: Solution
+      status: proved
+    - source: "Criterion for a common scale q^(-gamma_k) at all resonant exponents"
+      lean: FixedWidths.identifiesAt_gammaExp_iff
+      module: Solution
+      status: proved
+    - source: "Existence of directions with the common scale q^(-gamma_k)"
+      lean: FixedWidths.exists_identifiesAt
+      module: Solution
+      status: proved
+    - source: "The exponent gamma_k is the best possible"
+      lean: FixedWidths.isLeast_gammaExp
+      module: Solution
+      status: proved
+    - source: "Pairs that are not similar for every configuration and every smaller exponent"
+      lean: FixedWidths.exists_not_similar_of_lt_gammaExp
+      module: Solution
+      status: proved
+    - source: "Criterion with missing and false readings"
+      lean: FixedWidths.robustAt_gammaExp_iff
+      module: Solution
+      status: proved
+    - source: "One configuration for all numbers of missing and false readings"
+      lean: FixedWidths.exists_robust_all
+      module: Solution
+      status: proved
+    - source: "The exponent with missing and false readings is the best possible"
+      lean: FixedWidths.not_robust_of_lt_gammaExp
+      module: Solution
+      status: proved
+    - source: "Failure when at most one reading is sure to be correct for both bodies"
+      lean: FixedWidths.not_robust_of_le_one
+      module: Solution
+      status: proved
+
+acknowledgements: "Lean, Mathlib, and the Palomar submission template."

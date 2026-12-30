@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FixedWidths.existsUnique_resonant_bounds",
+    "FixedWidths.exists_two_widths",
+    "FixedWidths.local_threshold",
+    "FixedWidths.identifiesAt_gammaExp_iff",
+    "FixedWidths.exists_identifiesAt",
+    "FixedWidths.isLeast_gammaExp",
+    "FixedWidths.exists_not_similar_of_lt_gammaExp",
+    "FixedWidths.robustAt_gammaExp_iff",
+    "FixedWidths.exists_robust_all",
+    "FixedWidths.not_robust_of_lt_gammaExp",
+    "FixedWidths.not_robust_of_le_one"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
